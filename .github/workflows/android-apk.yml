@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
           cache: true
@@ -35,13 +35,18 @@ jobs:
       - name: Analyze project
         run: flutter analyze
 
+      - name: Run Flutter tests
+        if: ${{ hashFiles('test/**') != '' }}
+        run: flutter test
+      - name: Build Debug APK
+        run: flutter build apk --debug
       - name: Build release APK
         run: flutter build apk --release
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: smart-account-sms-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-*.apk
           if-no-files-found: error
           retention-days: 14
